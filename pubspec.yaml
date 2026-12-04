@@ -1,0 +1,42 @@
+name: memory_cards_game
+description: "Memory Cards: Kids — memory match game for children."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  shared_preferences: ^2.3.2
+  google_mobile_ads: ^9.2.0
+  flutter_dotenv: ^6.0.2
+  audioplayers: ^6.8.1
+  flutter_tts: ^4.2.5
+  vibration: ^3.2.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: assets/branding/app_icon.jpg
+  adaptive_icon_background: "#87CEEB"
+  adaptive_icon_foreground: assets/branding/app_icon.jpg
+
+flutter:
+  uses-material-design: true
+  assets:
+    # Placeholder values in repo; replace locally for live AdMob.
+    - .env
+    - assets/sounds/match.wav
+    - assets/sounds/wrong.wav
+    - assets/sounds/music.wav
+    - assets/branding/app_icon.jpg
