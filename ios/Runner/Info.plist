@@ -5,8 +5,8 @@
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>GADApplicationIdentifier</key>
-	<!-- Google sample App ID until live AdMob is wired (match AdConfig.useTestAds). -->
-	<string>ca-app-pub-3940256099942544~1458002511</string>
+	<!-- Live AdMob App ID (native only — cannot come from Firebase Remote Config). -->
+	<string>ca-app-pub-7687233197856980~6613203202</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>

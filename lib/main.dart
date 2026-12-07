@@ -1,19 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'screens/splash_screen.dart';
+import 'services/firebase_remote_ad_service.dart';
 import 'services/game_sound_service.dart';
 import 'services/rewarded_ad_service.dart';
 import 'services/storage_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Load AdMob IDs from `.env` (gitignored asset). Missing → demo ads.
-  // AdConfig still forces Google sample units until useTestAds is flipped.
-  try {
-    await dotenv.load(fileName: '.env', isOptional: true);
-  } catch (error) {
-    debugPrint('No .env loaded ($error). Using AdMob demo IDs.');
-  }
+  // Pull live AdMob *unit* IDs from Firebase Remote Config (fallback if offline).
+  await FirebaseRemoteAdService.configure();
   await StorageService.ensureAudioDefaultsEnabled();
   await RewardedAdService.configure();
   await GameSoundService.init();

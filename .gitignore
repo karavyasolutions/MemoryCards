@@ -42,10 +42,14 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+/android/key.properties
+/android/upload-keystore.jks
 
-# Local overrides (keep committed `.env` as placeholders only)
+# Local leftovers (AdMob unit IDs now come from Firebase Remote Config)
+.env
 .env.local
 .env.*.local
+.env.example
 
 # Release binaries (build these locally; do not commit)
 /releases/

@@ -13,10 +13,11 @@ dependencies:
   cupertino_icons: ^1.0.8
   shared_preferences: ^2.3.2
   google_mobile_ads: ^9.2.0
-  flutter_dotenv: ^6.0.2
   audioplayers: ^6.8.1
   flutter_tts: ^4.2.5
   vibration: ^3.2.1
+  firebase_core: ^5.2.0
+  firebase_remote_config: ^7.1.0
 
 dev_dependencies:
   flutter_test:
@@ -34,8 +35,6 @@ flutter_launcher_icons:
 flutter:
   uses-material-design: true
   assets:
-    # Placeholder values in repo; replace locally for live AdMob.
-    - .env
     - assets/sounds/match.wav
     - assets/sounds/wrong.wav
     - assets/sounds/music.wav

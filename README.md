@@ -6,112 +6,86 @@ A colorful memory-match game for children — stages, themes, coins, sounds, and
 
 - Flutter **3.50+** / Dart **3.14+**
 - Android Studio / Xcode for device builds
+- Firebase project (for live ad unit IDs via Remote Config)
 
 ## Setup
 
 ```bash
 git clone https://github.com/karavyasolutions/MemoryCards.git
 cd MemoryCards
-cp .env.example .env   # then paste your live AdMob IDs into .env
 flutter pub get
 ```
 
-### AdMob (local `.env`)
+### AdMob via Firebase (no `.env`)
 
 | Build | Ads used |
 |-------|----------|
-| `flutter run` (debug) | Google **sample** units (safe for testing) |
-| `flutter build appbundle --release` | **Live** IDs from `.env` |
+| Debug (`flutter run`) | Google **sample** units |
+| Release | **Firebase Remote Config** unit IDs (baked-in live fallbacks if offline) |
 
-Keys in `.env`:
+**Unit IDs** (banner / rewarded / interstitial) → Firebase Remote Config  
+**App ID** (`…~…`) → Android manifest / iOS Info.plist (cannot be Remote Config)
 
-```env
-ADMOB_APP_ID=ca-app-pub-….~….
-ADMOB_REWARDED_UNIT_ID=ca-app-pub-…./….
-ADMOB_BANNER_UNIT_ID=ca-app-pub-…./….
-ADMOB_INTERSTITIAL_UNIT_ID=ca-app-pub-…./….
-```
+Follow **[docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md)**:
 
-Get these from [AdMob Console](https://admob.google.com) → your app → Ad units.  
-`.env` is gitignored — never commit live IDs.
+1. Add Android app `com.karavyasolutions.memorycards` in Firebase  
+2. Put `google-services.json` in `android/app/`  
+3. Publish Remote Config keys: `admob_banner_unit_id`, `admob_rewarded_unit_id`, `admob_interstitial_unit_id`
 
-## Google Play Store — important about “env variables”
+## Google Play Store
 
-**Play Console does not use `.env` files.** There is nowhere in Play Store to paste `ADMOB_*` variables.
+Play Console does **not** use env vars. Build a signed AAB with live App ID + Firebase wired, then upload.
 
-What happens instead:
+### Checklist
 
-1. You put live IDs in the project’s root **`.env` on your machine** (or CI secrets).
-2. You build a **release App Bundle** — Flutter/Gradle **bake** those IDs into the AAB.
-3. You upload that AAB to Play Console.
-4. In Play Console you only **declare** that the app contains ads (policy form), link AdMob if asked, and complete store listing / content rating / target audience.
-
-### One-time Play checklist
-
-1. **Application ID** — already set to `com.karavyasolutions.memorycards` in `android/app/build.gradle.kts`. Create the Android app in AdMob and Play Console with this **exact** package name.
-2. **Upload keystore** (keep a backup forever):
+1. **Package** — `applicationId` is `com.karavyasolutions.memorycards` (match AdMob + Firebase + Play)
+2. **Firebase** — `google-services.json` + Remote Config published ([setup](docs/FIREBASE_SETUP.md))
+3. **Upload keystore**
 
    ```bash
    keytool -genkey -v -keystore android/upload-keystore.jks \
      -keyalg RSA -keysize 2048 -validity 10000 -alias upload
    cp android/key.properties.example android/key.properties
-   # edit android/key.properties with passwords + storeFile path
+   # edit passwords + storeFile
    ```
 
-3. **Live `.env`** on the machine that builds the AAB (see above).
-4. **Build & upload**:
+4. **Build**
 
    ```bash
    flutter build appbundle --release
-   # output: build/app/outputs/bundle/release/app-release.aab
+   # build/app/outputs/bundle/release/app-release.aab
    ```
 
-5. **Play Console** ([play.google.com/console](https://play.google.com/console)):
-   - Create app → upload the `.aab`
-   - Store listing (title, description, screenshots, icon)
-   - App content: **Ads = Yes**, target age / Families if applicable
-   - Privacy policy URL:
-     `https://karavyasolutions.github.io/MemoryCards/privacy-policy.html`
-   - Content rating questionnaire
-   - Link AdMob / Payments if prompted under Monetization setup
+5. **Play Console** — upload AAB, store listing, Ads = Yes, privacy policy:
+   `https://karavyasolutions.github.io/MemoryCards/privacy-policy.html`
 
 ### Privacy policy
 
-Public page (GitHub Pages):  
+Source: `docs/privacy-policy.html`  
+Public URL (after GitHub Pages):  
 **https://karavyasolutions.github.io/MemoryCards/privacy-policy.html**
-
-Source file: `docs/privacy-policy.html`. Update the contact email in that file if `privacy@karavyasolutions.com` is not your real inbox.
-
-### What you configure where
-
-| Value | Where |
-|-------|--------|
-| AdMob App ID + ad unit IDs | Local `.env` → baked into AAB at build time |
-| Android App ID (package name) | `android/app/build.gradle.kts` → `applicationId` |
-| Signing passwords / keystore | `android/key.properties` (gitignored) |
-| “Contains ads”, age, privacy | Play Console forms (not env vars) |
-| AdMob ↔ Play link | AdMob + Play Console monetization settings |
 
 ## Run / test
 
 ```bash
-flutter run                          # debug = sample ads
-flutter build appbundle --release    # Play upload binary
+flutter run
 flutter test
+flutter build appbundle --release
 ```
 
 ## Project layout
 
 ```
 lib/
-  data/       # levels, stages, themes
+  data/
   models/
   screens/
-  services/   # storage, ads, sound
+  services/   # storage, ads, Firebase Remote Config, sound
   widgets/
+docs/
+  privacy-policy.html
+  FIREBASE_SETUP.md
 assets/
-  branding/
-  sounds/
 ```
 
 ## License

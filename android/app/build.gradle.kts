@@ -1,25 +1,23 @@
+import java.util.Properties
+import java.io.FileInputStream
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+    // Applied only when google-services.json is present (see bottom of file).
 }
 
-// Read AdMob App ID from project-root `.env` (gitignored) for the Android manifest.
-fun loadDotEnv(file: java.io.File): Map<String, String> {
-    if (!file.exists()) return emptyMap()
-    return file.readLines()
-        .map { it.trim() }
-        .filter { it.isNotEmpty() && !it.startsWith("#") && it.contains("=") }
-        .associate {
-            val idx = it.indexOf('=')
-            it.substring(0, idx).trim() to it.substring(idx + 1).trim()
-        }
-}
+// AdMob *App* ID must be in the manifest at build time (cannot come from Firebase RC).
+val liveAdmobAppId = "ca-app-pub-7687233197856980~6613203202"
+val demoAdmobAppId = "ca-app-pub-3940256099942544~3347511713"
 
-val projectEnv = loadDotEnv(rootProject.file("../.env"))
-val admobAppIdFromEnv = projectEnv["ADMOB_APP_ID"]
-    ?.takeIf { it.isNotBlank() }
-    ?: "ca-app-pub-3940256099942544~3347511713"
+// Optional release signing — create android/key.properties from the example.
+val keystoreProperties = Properties()
+val keystorePropertiesFile = rootProject.file("key.properties")
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+}
 
 android {
     namespace = "com.example.memory_cards_game"
@@ -32,34 +30,39 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.memory_cards_game"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
+        // Play Store / AdMob / Firebase package name — keep identical in all consoles.
+        applicationId = "com.karavyasolutions.memorycards"
         minSdk = maxOf(flutter.minSdkVersion, 24)
         targetSdk = flutter.targetSdkVersion
-        // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
-        // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
-        // You can force using the value of versionCode by specifying the `-P force-version-code-ignoring-abi=true`
-        // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        // Default: Google sample App ID (overridden per build type below).
-        manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
+        manifestPlaceholders["admobAppId"] = liveAdmobAppId
+    }
+
+    signingConfigs {
+        if (keystorePropertiesFile.exists()) {
+            create("release") {
+                keyAlias = keystoreProperties["keyAlias"] as String
+                keyPassword = keystoreProperties["keyPassword"] as String
+                storeFile = rootProject.file(keystoreProperties["storeFile"] as String)
+                storePassword = keystoreProperties["storePassword"] as String
+            }
+        }
     }
 
     buildTypes {
         debug {
             // Sample App ID so emulator / debug builds get test ad fills.
-            manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
+            manifestPlaceholders["admobAppId"] = demoAdmobAppId
         }
         release {
-            // Using Google sample App ID for now so test ads fill in release APKs.
-            // Switch back to admobAppIdFromEnv when live AdMob IDs are ready.
-            manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            manifestPlaceholders["admobAppId"] = liveAdmobAppId
+            signingConfig = if (keystorePropertiesFile.exists()) {
+                signingConfigs.getByName("release")
+            } else {
+                // Local `flutter run --release` fallback. Play Store needs key.properties.
+                signingConfigs.getByName("debug")
+            }
             // Disable R8: google_mobile_ads + WorkManager 2.7 crashes at startup when
             // WorkDatabase_Impl is stripped. Keep rules live in proguard-rules.pro for later.
             isMinifyEnabled = false
@@ -77,9 +80,23 @@ kotlin {
 dependencies {
     // Override AdMob's transitive WorkManager 2.7.0 — release crash without this.
     // https://github.com/googleads/googleads-mobile-flutter/issues/1444
+    implementation("org.jetbrains.kotlin:kotlin-stdlib:2.4.20")
+
     implementation("androidx.work:work-runtime:2.11.2")
+
 }
 
 flutter {
     source = "../.."
+}
+
+// Google Services / Firebase — only when the user has added google-services.json.
+val googleServicesJson = file("google-services.json")
+if (googleServicesJson.exists()) {
+    apply(plugin = "com.google.gms.google-services")
+} else {
+    logger.warn(
+        "android/app/google-services.json not found — Firebase Remote Config disabled " +
+            "until you add the file from Firebase Console.",
+    )
 }

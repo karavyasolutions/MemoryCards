@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "973480476749",
+    "project_id": "memorycards-a4109",
+    "storage_bucket": "memorycards-a4109.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:973480476749:android:9a31278a972e923b9f5c04",
+        "android_client_info": {
+          "package_name": "com.karavyasolutions.memorycards"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDq5UtzDJXo2SrdjFb-smyrA_wpfzkoDxQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
