@@ -26,13 +26,11 @@ This application is designed strictly for entertainment purposes only.
 
 2. Advertisements: This application may display advertisements provided by third-party advertising partners. We are not responsible for third-party advertisements, products, services or external links.
 
-3. In-App Purchases: This application may offer optional in-app purchases. All purchases are subject to the applicable platform's payment, refund and cancellation policies. Please review purchases carefully before confirming.
+3. Privacy: We respect your privacy. The application or its third-party partners may collect certain information for advertising, analytics and app functionality. Full policy: https://karavyasolutions.github.io/MemoryCards/privacy-policy.html
 
-4. Privacy: We respect your privacy. The application or its third-party partners may collect certain information for advertising, analytics and app functionality. Full policy: https://karavyasolutions.github.io/MemoryCards/privacy-policy.html
+4. No Guarantee: We do not guarantee uninterrupted, error-free operation or availability of the application. We are not liable for technical issues, device problems or data loss, to the extent permitted by law.
 
-5. No Guarantee: We do not guarantee uninterrupted, error-free operation or availability of the application. We are not liable for technical issues, device problems or data loss, to the extent permitted by law.
-
-6. Acceptance: By using this application, you agree to this disclaimer and applicable terms.
+5. Acceptance: By using this application, you agree to this disclaimer and applicable terms.
 
 Thank you for playing! Enjoy responsibly.
 

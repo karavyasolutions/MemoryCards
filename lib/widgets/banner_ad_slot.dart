@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
@@ -16,8 +19,10 @@ class BannerAdSlot extends StatefulWidget {
 
 class _BannerAdSlotState extends State<BannerAdSlot> {
   BannerAd? _banner;
+  Timer? _retryTimer;
   bool _loaded = false;
   String? _error;
+  int _retryCount = 0;
 
   @override
   void initState() {
@@ -34,12 +39,21 @@ class _BannerAdSlotState extends State<BannerAdSlot> {
 
     await RewardedAdService.configure();
     if (!mounted) return;
+    if (!RewardedAdService.isReady) {
+      setState(() => _error = 'AdMob not initialized');
+      return;
+    }
 
     // Full device width so the creative spans edge-to-edge.
     final width = MediaQuery.sizeOf(context).width.truncate();
     final adaptive = await AdSize.getLargeAnchoredAdaptiveBannerAdSize(width);
     if (!mounted) return;
     final adSize = adaptive ?? AdSize.banner;
+
+    debugPrint(
+      'Loading banner: ${AdConfig.bannerUnitId} '
+      '(testAds=${AdConfig.useTestAds}) size=${adSize.width}x${adSize.height}',
+    );
 
     final banner = BannerAd(
       adUnitId: AdConfig.bannerUnitId,
@@ -51,20 +65,27 @@ class _BannerAdSlotState extends State<BannerAdSlot> {
             ad.dispose();
             return;
           }
+          _retryCount = 0;
           setState(() {
             _loaded = true;
             _error = null;
           });
         },
         onAdFailedToLoad: (ad, error) {
-          debugPrint('Banner failed to load: $error');
+          debugPrint(
+            'Banner failed to load: code=${error.code} '
+            'domain=${error.domain} message=${error.message}',
+          );
           ad.dispose();
           if (_banner == ad) _banner = null;
           if (mounted) {
             setState(() {
               _loaded = false;
-              _error = 'Ad coming soon';
+              _error = kDebugMode
+                  ? 'Banner ${error.code}: ${error.message}'
+                  : 'Ad coming soon';
             });
+            _scheduleRetry();
           }
         },
       ),
@@ -74,8 +95,19 @@ class _BannerAdSlotState extends State<BannerAdSlot> {
     await banner.load();
   }
 
+  void _scheduleRetry() {
+    if (!mounted || _retryTimer?.isActive == true || _retryCount >= 3) return;
+    _retryCount++;
+    final delay = Duration(seconds: 20 * _retryCount);
+    debugPrint('Scheduling banner retry in ${delay.inSeconds}s');
+    _retryTimer = Timer(delay, () {
+      if (mounted) _load();
+    });
+  }
+
   @override
   void dispose() {
+    _retryTimer?.cancel();
     _banner?.dispose();
     _banner = null;
     super.dispose();
@@ -91,7 +123,6 @@ class _BannerAdSlotState extends State<BannerAdSlot> {
     return MediaQuery.removePadding(
       context: context,
       removeLeft: true,
-      removeRight: true,
       removeBottom: true,
       child: ColoredBox(
         color: const Color(0xFF0F172A),
@@ -112,6 +143,7 @@ class _BannerAdSlotState extends State<BannerAdSlot> {
                       fontWeight: FontWeight.w800,
                       fontSize: 13,
                     ),
+                    textAlign: TextAlign.center,
                   ),
                 ),
         ),
